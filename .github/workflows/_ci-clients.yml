@@ -37,10 +37,11 @@ permissions:
   contents: read
   id-token: write
 
+# Gradle can't run on the Java 25 of the 26.04 behind ubuntu-latest.
 jobs:
   web:
     name: Web
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     if: inputs.lane == 'required' && (github.event_name == 'push' || inputs.web)
     permissions:
@@ -157,7 +158,7 @@ jobs:
         echo "instrumentation check passed"
   mobile:
     name: Mobile
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     if: inputs.lane == 'required' && (github.event_name == 'push' || inputs.mobile)
     permissions:
@@ -307,7 +308,7 @@ jobs:
     needs:
     - web
     - mobile
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
