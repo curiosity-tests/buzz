@@ -127,16 +127,20 @@ jobs:
         scripts/test-postgres-test-discovery.sh
         scripts/test-postgres-test-wrapper.sh
     - name: Release workflow source contract
+      if: github.event_name != 'workflow_dispatch'
       run: scripts/test-release-ref-contract.sh
     - name: Relay image eligibility contract
+      if: github.event_name != 'workflow_dispatch'
       run: scripts/test-relay-image-eligibility-workflow.sh
     - name: Desktop release candidate contract
       run: scripts/test-desktop-release-candidate.sh
     - name: OSS desktop promotion contract
+      if: github.event_name != 'workflow_dispatch'
       run: |
         scripts/test-oss-desktop-promotion.sh
         scripts/test-oss-desktop-promotion-behavior.sh
     - name: Mobile release contract
+      if: github.event_name != 'workflow_dispatch'
       run: |
         scripts/test-mobile-release-contract.sh
         scripts/test-mobile-release-candidate-publisher.sh
@@ -147,10 +151,12 @@ jobs:
     - name: Codex security review contract
       run: just security-review-check
     - name: Rust cache contract
+      if: github.event_name != 'workflow_dispatch'
       run: |
         scripts/test-rust-cache-contract.sh
         scripts/test-rust-cache-contract-regressions.sh
     - name: CI required-context isolation contract
+      if: github.event_name != 'workflow_dispatch'
       run: scripts/test-ci-required-context-isolation.sh
     - name: File size policy
       run: just file-size-check
@@ -376,7 +382,8 @@ jobs:
   relay-artifacts-domain:
     name: Relay Artifact Producer
     needs: [changes]
-    if: ${{ 'push' == 'push' || needs.changes.outputs.desktop == 'true' || needs.changes.outputs.desktop-rust == 'true' || needs.changes.outputs.rust == 'true' }}
+    # The cold relay build outlasts its 30-minute limit on a standard runner.
+    if: ${{ github.event_name != 'workflow_dispatch' && ('push' == 'push' || needs.changes.outputs.desktop == 'true' || needs.changes.outputs.desktop-rust == 'true' || needs.changes.outputs.rust == 'true') }}
     uses: ./.github/workflows/_ci-relay.yml
     with:
       chalk_on: ${{ inputs.leg == 'instrumented' && 'true' || 'false' }}
@@ -539,7 +546,7 @@ jobs:
 
   desktop-e2e-relay:
     name: Desktop E2E Relay
-    if: always() && needs.changes.result == 'success' && ('push' == 'push' || needs.changes.outputs.desktop == 'true' || needs.changes.outputs.desktop-rust == 'true' || needs.changes.outputs.rust == 'true')
+    if: always() && github.event_name != 'workflow_dispatch' && needs.changes.result == 'success' && ('push' == 'push' || needs.changes.outputs.desktop == 'true' || needs.changes.outputs.desktop-rust == 'true' || needs.changes.outputs.rust == 'true')
     needs: [changes, relay-artifacts-domain]
     runs-on: ubuntu-latest
     timeout-minutes: 5
