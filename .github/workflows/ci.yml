@@ -457,8 +457,9 @@ jobs:
 
   security-domain:
     name: Security Domain
+    # Reads today's advisory list, so an unchanged commit starts failing.
     needs: [changes]
-    if: ${{ 'push' == 'push' || needs.changes.outputs.rust == 'true' }}
+    if: ${{ github.event_name != 'workflow_dispatch' && ('push' == 'push' || needs.changes.outputs.rust == 'true') }}
     uses: ./.github/workflows/_ci-security.yml
     with:
       chalk_on: ${{ inputs.leg == 'instrumented' && 'true' || 'false' }}
@@ -651,7 +652,7 @@ jobs:
 
   security:
     name: Security
-    if: always() && needs.changes.result == 'success' && ('push' == 'push' || needs.changes.outputs.rust == 'true')
+    if: always() && github.event_name != 'workflow_dispatch' && needs.changes.result == 'success' && ('push' == 'push' || needs.changes.outputs.rust == 'true')
     needs: [changes, security-domain]
     runs-on: ubuntu-latest
     timeout-minutes: 5
